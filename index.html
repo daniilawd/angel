@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Тобі лист 💌</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #120b12;
+      --glow-pink: rgba(244, 114, 182, 0.22);
+      --accent-pink: #f48fb1;
+      --accent-pink-hover: #f06292;
+      --paper-cream: #f7f3ee;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-dark);
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .font-script {
+      font-family: 'Caveat', cursive;
+    }
+
+    .font-serif-romantic {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    /* Ambient Radial Glow */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 48%, rgba(190, 75, 130, 0.24) 0%, rgba(70, 22, 50, 0.14) 38%, #120b12 78%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Stage Transitions */
+    .stage {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.9s;
+      padding: 1.25rem;
+    }
+
+    .stage.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* Subtle pulse animation */
+    @keyframes gentlePulse {
+      0%, 100% { transform: scale(1); opacity: 0.92; }
+      50% { transform: scale(1.02); opacity: 1; }
+    }
+
+    .pulse-soft {
+      animation: gentlePulse 3.2s ease-in-out infinite;
+    }
+
+    /* 3D Envelope Styles */
+    .envelope-wrapper {
+      perspective: 1200px;
+      cursor: pointer;
+    }
+
+    .envelope-box {
+      position: relative;
+      width: min(86vw, 340px);
+      height: min(56vw, 224px);
+      background: linear-gradient(145deg, #f3ede6 0%, #e5ddd3 100%);
+      border-radius: 14px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(244, 143, 177, 0.15);
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.8s ease;
+    }
+
+    .envelope-wrapper:hover .envelope-box:not(.opening) {
+      transform: translateY(-4px) scale(1.015);
+    }
+
+    /* Side & Bottom Flaps via SVG overlay */
+    .envelope-flaps-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* Top Flap 3D */
+    .envelope-top-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 58%;
+      transform-origin: top center;
+      transform-style: preserve-3d;
+      transition: transform 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .envelope-box.opening .envelope-top-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    /* Inner Letter Preview sliding up */
+    .envelope-inner-sheet {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      bottom: 8%;
+      height: 82%;
+      background: #faf6f1;
+      border-radius: 8px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+      z-index: 2;
+      transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.45s;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 14px;
+    }
+
+    .envelope-box.opening .envelope-inner-sheet {
+      transform: translateY(-62%);
+    }
+
+    /* Wax Seal */
+    .wax-seal {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 58px;
+      height: 58px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #d84367 0%, #a81c40 60%, #7d112d 100%);
+      box-shadow:
+        0 6px 14px rgba(0, 0, 0, 0.45),
+        inset 0 2px 4px rgba(255, 255, 255, 0.35),
+        inset 0 -3px 6px rgba(60, 5, 20, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 6;
+      transition: transform 0.5s ease, opacity 0.45s ease;
+    }
+
+    .wax-seal::before {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 210, 220, 0.32);
+    }
+
+    .envelope-box.opening .wax-seal {
+      transform: translate(-50%, -50%) scale(1.22);
+      opacity: 0;
+    }
+
+    /* Paper Letter Card */
+    .letter-paper {
+      width: min(92vw, 420px);
+      max-height: 74vh;
+      overflow-y: auto;
+      background:
+        linear-gradient(180deg, rgba(0,0,0,0.03) 0%, transparent 4%, transparent 48%, rgba(0,0,0,0.035) 50%, rgba(255,255,255,0.4) 51%, transparent 54%),
+        radial-gradient(circle at 20% 20%, #fbf8f4 0%, #f3ece3 100%);
+      color: #2b2126;
+      border-radius: 16px;
+      padding: 1.75rem 1.65rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255,255,255,0.2);
+      transform: translateY(24px) scale(0.95);
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      scrollbar-width: thin;
+      scrollbar-color: rgba(180, 120, 145, 0.4) transparent;
+    }
+
+    .stage.active .letter-paper {
+      transform: translateY(0) scale(1);
+    }
+
+    /* Pink Pill Button */
+    .btn-pink {
+      background: linear-gradient(135deg, #f79ab8 0%, #ec6f98 100%);
+      color: #1f0d16;
+      font-weight: 600;
+      border-radius: 9999px;
+      box-shadow: 0 10px 28px rgba(240, 108, 152, 0.38), inset 0 1px 1px rgba(255,255,255,0.6);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      cursor: pointer;
+    }
+
+    .btn-pink:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(240, 108, 152, 0.52), inset 0 1px 1px rgba(255,255,255,0.7);
+      filter: brightness(1.04);
+    }
+
+    .btn-pink:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    /* Galaxy Canvas */
+    #galaxyCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 5;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #galaxyCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* Floating Hearts & Doves Layer */
+    .floating-celebration {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      overflow: hidden;
+    }
+
+    @keyframes floatUpFade {
+      0% {
+        transform: translateY(40px) scale(0.6) rotate(0deg);
+        opacity: 0;
+      }
+      20% {
+        opacity: 0.95;
+      }
+      80% {
+        opacity: 0.85;
+      }
+      100% {
+        transform: translateY(-85vh) scale(1.15) rotate(12deg);
+        opacity: 0;
+      }
+    }
+
+    .floater-item {
+      position: absolute;
+      bottom: -30px;
+      animation: floatUpFade linear forwards;
+    }
+
+    /* Custom Scrollbar for drawer */
+    .drawer-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .drawer-scroll::-webkit-scrollbar-thumb {
+      background: rgba(244, 143, 177, 0.35);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Background Glow -->
+  <div class="ambient-bg"></div>
+
+  <!-- Top Right Controls: Replay & Customize -->
+  <div class="fixed top-4 right-4 z-40 flex items-center gap-2">
+    <button id="replayBtn" title="Почати з початку" class="p-2.5 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/15 text-pink-100 transition shadow-lg">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+      </svg>
+    </button>
+    <button id="openSettingsBtn" class="px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/15 text-xs sm:text-sm font-medium text-pink-100 flex items-center gap-1.5 transition shadow-lg">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-pink-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+      </svg>
+      <span>Створити свою</span>
+    </button>
+  </div>
+
+  <!-- STAGE 1: INTRO SCREEN -->
+  <section id="stage1" class="stage active cursor-pointer">
+    <div class="text-center pulse-soft px-4">
+      <p id="introRecipient" class="font-script text-4xl sm:text-5xl text-pink-200/90 mb-1 tracking-wide">Ангелина,</p>
+      <h1 class="font-serif-romantic text-4xl sm:text-5xl md:text-6xl font-normal text-white tracking-wide">тобі лист</h1>
+      <p class="mt-8 text-xs uppercase tracking-[0.25em] text-pink-200/45">натисни, щоб продовжити</p>
+    </div>
+  </section>
+
+  <!-- STAGE 2: WAX-SEALED ENVELOPE -->
+  <section id="stage2" class="stage">
+    <div id="envelopeWrapper" class="envelope-wrapper flex flex-col items-center">
+      <div id="envelopeBox" class="envelope-box">
+        <!-- Inner sheet that slides up -->
+        <div class="envelope-inner-sheet">
+          <span class="font-script text-pink-500/80 text-xl">Для Ангелини...</span>
+        </div>
+
+        <!-- Envelope Side & Bottom Folds -->
+        <svg class="envelope-flaps-svg" viewBox="0 0 340 224" preserveAspectRatio="none">
+          <!-- Left flap -->
+          <polygon points="0,0 175,116 0,224" fill="#ece4da" />
+          <!-- Right flap -->
+          <polygon points="340,0 165,116 340,224" fill="#e7dfd4" />
+          <!-- Bottom flap -->
+          <polygon points="0,224 170,104 340,224" fill="#f5efe8" />
+          <!-- Subtle crease lines -->
+          <polyline points="0,224 170,104 340,224" fill="none" stroke="rgba(140,115,105,0.22)" stroke-width="1.2" />
+        </svg>
+
+        <!-- Recipient Name on lower right of envelope -->
+        <div id="envelopeName" class="absolute bottom-4 left-0 right-0 text-center z-10 font-script text-2xl sm:text-3xl text-[#3d2e35] tracking-wide pointer-events-none">
+          Ангелина
+        </div>
+
+        <!-- Top Flap -->
+        <div class="envelope-top-flap">
+          <svg width="100%" height="100%" viewBox="0 0 340 130" preserveAspectRatio="none" style="filter: drop-shadow(0 4px 6px rgba(0,0,0,0.14));">
+            <polygon points="0,0 340,0 170,126" fill="#f9f5f0" />
+          </svg>
+        </div>
+
+        <!-- Wax Seal -->
+        <div class="wax-seal">
+          <span id="waxInitial" class="font-serif-romantic text-2xl font-semibold text-pink-100/95 select-none">А</span>
+        </div>
+      </div>
+
+      <p id="envelopeCaption" class="mt-7 font-serif-romantic italic text-xl sm:text-2xl text-pink-100/85 tracking-wide transition-opacity duration-300">
+        відкрий це
+      </p>
+    </div>
+  </section>
+
+  <!-- STAGE 3: UNFOLDED LOVE LETTER -->
+  <section id="stage3" class="stage">
+    <div class="letter-paper">
+      <h2 id="letterHeader" class="font-script text-3xl sm:text-4xl text-[#c84b78] mb-4">
+        Ангелина, це тобі
+      </h2>
+      <div id="letterBody" class="font-serif-romantic italic text-lg sm:text-xl leading-relaxed text-[#2e2228] space-y-3.5 whitespace-pre-line">
+        Ангелина, ти усміхалася, що я навіть не знаю, як красиво сказати головне. Можливо, ти мала рацію.
+
+        Тому я вирішив попросити допомоги в усього Всесвіту й зібрав «Я тебе кохаю» усіма мовами світу, які зміг знайти.
+
+        Кожна зірочка там — про тебе, Ангелина.
+
+        Натисни нижче. Там відповідь на твоє запитання.
+      </div>
+      <div id="letterSignature" class="mt-6 text-right font-script text-2xl sm:text-3xl text-[#3b2a32]">
+        Стас
+      </div>
+    </div>
+
+    <button id="toGalaxyBtn" class="btn-pink mt-6 px-8 py-3.5 text-base sm:text-lg flex items-center gap-2">
+      <span>натисни, там відповідь</span>
+      <span>🤍</span>
+    </button>
+  </section>
+
+  <!-- STAGE 4: 3D PARTICLE GALAXY & TEXT-MOSAIC PORTRAIT -->
+  <section id="stage4" class="stage !p-0">
+    <canvas id="galaxyCanvas"></canvas>
+
+    <!-- Celebration Floating Hearts & Doves -->
+    <div id="celebrationLayer" class="floating-celebration"></div>
+
+    <!-- Bottom UI Overlay on Galaxy Screen -->
+    <div class="fixed bottom-6 left-0 right-0 z-20 flex flex-col items-center px-4 pointer-events-none">
+      
+      <!-- Portrait Caption (visible when morphed into portrait) -->
+      <div id="portraitInfo" class="text-center mb-3 transition-all duration-700 opacity-0 translate-y-3">
+        <h3 id="portraitName" class="font-script text-4xl sm:text-5xl text-white drop-shadow-[0_2px_14px_rgba(244,143,177,0.75)]">
+          Ангелина
+        </h3>
+        <p id="portraitSubtitle" class="font-serif-romantic italic text-lg sm:text-xl text-pink-200/90 mt-0.5">
+          я тебе кохаю всіма мовами світу
+        </p>
+      </div>
+
+      <!-- Galaxy Hint & Action Button -->
+      <div id="galaxyControls" class="flex flex-col items-center pointer-events-auto transition-all duration-500">
+        <p id="galaxyHint" class="text-xs sm:text-sm text-pink-100/70 mb-2.5 tracking-wide text-center">
+          покрути галактику або наблизь її
+        </p>
+        <button id="morphToggleBtn" class="btn-pink px-8 py-2.5 text-base shadow-xl mb-3">
+          Натисни!
+        </button>
+      </div>
+
+      <!-- Share / Copy Link Pill -->
+      <button id="shareToastBtn" class="pointer-events-auto w-full max-w-xs py-3 rounded-full bg-[#f48fb1]/90 hover:bg-[#f48fb1] text-[#1f0c15] font-semibold text-sm sm:text-base shadow-lg transition">
+        Поділитися листівкою
+      </button>
+    </div>
+  </section>
+
+  <!-- Toast Notification -->
+  <div id="toastMsg" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-pink-500/90 text-white text-sm font-medium shadow-2xl backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300">
+    Повідомлення
+  </div>
+
+  <!-- CUSTOMIZATION DRAWER / MODAL -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-md p-4">
+    <div class="bg-[#1d121d] border border-pink-300/20 rounded-2xl w-full max-w-lg max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+        <h3 class="font-serif-romantic text-2xl text-pink-100">Налаштувати листівку ✨</h3>
+        <button id="closeSettingsBtn" class="p-1.5 rounded-lg text-pink-200/70 hover:text-white hover:bg-white/10 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto drawer-scroll space-y-4 text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-pink-200/80 mb-1 text-xs">Ім'я отримувача</label>
+            <input id="inputRecipient" type="text" value="Ангелина" placeholder="Наприклад: Ангелина" class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/15 text-white focus:outline-none focus:border-pink-400" />
+          </div>
+          <div>
+            <label class="block text-pink-200/80 mb-1 text-xs">Підпис відправника</label>
+            <input id="inputSender" type="text" value="Стас" placeholder="Наприклад: Стас" class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/15 text-white focus:outline-none focus:border-pink-400" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-pink-200/80 mb-1 text-xs">Текст у листі</label>
+          <textarea id="inputLetter" rows="5" class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/15 text-white focus:outline-none focus:border-pink-400 leading-relaxed">Ангелина, ти усміхалася, що я навіть не знаю, як красиво сказати головне. Можливо, ти мала рацію.
+
+Тому я вирішив попросити допомоги в усього Всесвіту й зібрав «Я тебе кохаю» усіма мовами світу, які зміг знайти.
+
+Кожна зірочка там — про тебе, Ангелина.
+
+Натисни нижче. Там відповідь на твоє запитання.</textarea>
+        </div>
+
+        <div>
+          <label class="block text-pink-200/80 mb-1 text-xs">Фраза під портретом у фіналі</label>
+          <input id="inputSubtitle" type="text" value="я тебе кохаю всіма мовами світу" placeholder="Наприклад: men seni sevaman" class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/15 text-white focus:outline-none focus:border-pink-400" />
+        </div>
+
+        <div>
+          <label class="block text-pink-200/80 mb-1 text-xs">Фото для портрета з тексту (необов'язково)</label>
+          <label class="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl border border-dashed border-pink-300/35 bg-pink-500/5 hover:bg-pink-500/10 cursor-pointer transition text-pink-200">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-pink-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span id="photoFileName">Обрати фото з галереї...</span>
+            <input id="inputPhoto" type="file" accept="image/*" class="hidden" />
+          </label>
+          <p class="text-[11px] text-pink-200/50 mt-1">Порада: найкраще підходить портретне фото з контрастним фоном.</p>
+        </div>
+      </div>
+
+      <div class="px-5 py-4 border-t border-white/10 bg-black/25 flex flex-col sm:flex-row gap-2.5">
+        <button id="applySettingsBtn" class="btn-pink flex-1 py-2.5 px-4 text-sm">
+          Застосувати та переглянути
+        </button>
+        <button id="downloadHtmlBtn" class="py-2.5 px-4 rounded-full bg-white/10 hover:bg-white/20 text-pink-100 border border-white/15 text-sm font-medium transition">
+          Завантажити файл (.html)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Application State & Default Configuration
+     */
+    const state = {
+      recipient: "Ангелина",
+      sender: "Стас",
+      letter: `Ангелина, ти усміхалася, що я навіть не знаю, як красиво сказати головне. Можливо, ти мала рацію.\n\nТому я вирішив попросити допомоги в усього Всесвіту й зібрав «Я тебе кохаю» усіма мовами світу, які зміг знайти.\n\nКожна зірочка там — про тебе, Ангелина.\n\nНатисни нижче. Там відповідь на твоє запитання.`,
+      subtitle: "я тебе кохаю всіма мовами світу",
+      customImageSrc: null,
+      currentStage: 1,
+      isPortraitMode: false,
+      morphProgress: 0 // 0 = 3D galaxy, 1 = text-mosaic portrait
+    };
+
+    // DOM References
+    const stages = {
+      1: document.getElementById('stage1'),
+      2: document.getElementById('stage2'),
+      3: document.getElementById('stage3'),
+      4: document.getElementById('stage4')
+    };
+
+    const introRecipient = document.getElementById('introRecipient');
+    const envelopeWrapper = document.getElementById('envelopeWrapper');
+    const envelopeBox = document.getElementById('envelopeBox');
+    const envelopeName = document.getElementById('envelopeName');
+    const envelopeCaption = document.getElementById('envelopeCaption');
+    const waxInitial = document.getElementById('waxInitial');
+    const letterHeader = document.getElementById('letterHeader');
+    const letterBody = document.getElementById('letterBody');
+    const letterSignature = document.getElementById('letterSignature');
+    const toGalaxyBtn = document.getElementById('toGalaxyBtn');
+
+    const portraitInfo = document.getElementById('portraitInfo');
+    const portraitName = document.getElementById('portraitName');
+    const portraitSubtitle = document.getElementById('portraitSubtitle');
+    const galaxyControls = document.getElementById('galaxyControls');
+    const galaxyHint = document.getElementById('galaxyHint');
+    const morphToggleBtn = document.getElementById('morphToggleBtn');
+    const shareToastBtn = document.getElementById('shareToastBtn');
+    const celebrationLayer = document.getElementById('celebrationLayer');
+    const toastMsg = document.getElementById('toastMsg');
+
+    // Settings Modal DOM
+    const replayBtn = document.getElementById('replayBtn');
+    const openSettingsBtn = document.getElementById('openSettingsBtn');
+    const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+    const settingsModal = document.getElementById('settingsModal');
+    const inputRecipient = document.getElementById('inputRecipient');
+    const inputSender = document.getElementById('inputSender');
+    const inputLetter = document.getElementById('inputLetter');
+    const inputSubtitle = document.getElementById('inputSubtitle');
+    const inputPhoto = document.getElementById('inputPhoto');
+    const photoFileName = document.getElementById('photoFileName');
+    const applySettingsBtn = document.getElementById('applySettingsBtn');
+    const downloadHtmlBtn = document.getElementById('downloadHtmlBtn');
+
+    // Love phrases across world languages
+    const LOVE_PHRASES = [
+      "Я тебе кохаю", "I love you", "Men seni sevaman", "Je t'aime", "Te amo",
+      "Ti amo", "Ich liebe dich", "愛してる", "사랑해", "我爱你",
+      "Seni seviyorum", "Kocham Cię", "Miluji tě", "Szeretlek", "Te iubesc",
+      "Σ'αγαπώ", "Ik hou van jou", "Jeg elsker dig", "Jag älskar dig", "Jeg elsker deg",
+      "Minä rakastan sinua", "Eu te amo", "أحبك", "אני אוהב אותך", "मैं तुमसे प्यार करता हूँ",
+      "ฉันรักคุณ", "Anh yêu em", "Aku cinta kamu", "Saya cintakan awak", "Mahal kita",
+      "Ngiyakuthanda", "Nakupenda", "Mwen renmen ou", "Mina armastan sind", "Es mīlu tevi",
+      "Aš tave myliu", "Volim te", "Ljubim te", "Обичам те", "Të dua"
+    ];
+
+    // Toast helper
+    let toastTimer = null;
+    function showToast(text) {
+      toastMsg.textContent = text;
+      toastMsg.style.opacity = '1';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastMsg.style.opacity = '0';
+      }, 2800);
+    }
+
+    // Apply state text values to DOM
+    function syncTextUI() {
+      const name = state.recipient.trim() || "Ангелина";
+      introRecipient.textContent = `${name},`;
+      envelopeName.textContent = name;
+      waxInitial.textContent = name.charAt(0).toUpperCase();
+      letterHeader.textContent = `${name}, це тобі`;
+      letterBody.textContent = state.letter;
+      letterSignature.textContent = state.sender.trim() || "Стас";
+      portraitName.textContent = name;
+      portraitSubtitle.textContent = state.subtitle.trim() || "я тебе кохаю всіма мовами світу";
+    }
+
+    // Stage Navigation
+    let stage1AutoTimer = null;
+    function goToStage(num) {
+      state.currentStage = num;
+      Object.values(stages).forEach(el => el.classList.remove('active'));
+      if (stages[num]) {
+        stages[num].classList.add('active');
+      }
+
+      if (num === 1) {
+        clearTimeout(stage1AutoTimer);
+        stage1AutoTimer = setTimeout(() => {
+          if (state.currentStage === 1) goToStage(2);
+        }, 2800);
+      }
+
+      if (num === 2) {
+        envelopeBox.classList.remove('opening');
+        envelopeCaption.textContent = 'відкрий це';
+        envelopeOpened = false;
+      }
+
+      if (num === 4) {
+        setPortraitMode(false);
+        launchCelebration();
+        if (!animationRunning) {
+          animationRunning = true;
+          requestAnimationFrame(renderLoop);
+        }
+      }
+    }
+
+    // Stage 1 click
+    stages[1].addEventListener('click', () => {
+      clearTimeout(stage1AutoTimer);
+      goToStage(2);
+    });
+
+    // Stage 2 envelope opening
+    let envelopeOpened = false;
+    envelopeWrapper.addEventListener('click', () => {
+      if (envelopeOpened) return;
+      envelopeOpened = true;
+      envelopeBox.classList.add('opening');
+      envelopeCaption.textContent = 'відкриваю...';
+      setTimeout(() => {
+        goToStage(3);
+      }, 1550);
+    });
+
+    // Stage 3 -> Stage 4
+    toGalaxyBtn.addEventListener('click', () => {
+      goToStage(4);
+    });
+
+    // Replay button
+    replayBtn.addEventListener('click', () => {
+      goToStage(1);
+    });
+
+    // Celebration floating hearts & doves
+    function launchCelebration() {
+      celebrationLayer.innerHTML = '';
+      const icons = ['🤍', '🕊️', '💖', '🕊️', '🤍', '✨'];
+      for (let i = 0; i < 18; i++) {
+        const el = document.createElement('div');
+        el.className = 'floater-item text-xl sm:text-2xl';
+        el.textContent = icons[i % icons.length];
+        el.style.left = `${8 + Math.random() * 84}%`;
+        el.style.animationDuration = `${3.2 + Math.random() * 2.4}s`;
+        el.style.animationDelay = `${Math.random() * 1.1}s`;
+        celebrationLayer.appendChild(el);
+      }
+      setTimeout(() => {
+        celebrationLayer.innerHTML = '';
+      }, 6500);
+    }
+
+    /**
+     * 3D Spiral Galaxy & Text-Mosaic Portrait Engine
+     */
+    const canvas = document.getElementById('galaxyCanvas');
+    const ctx = canvas.getContext('2d');
+    let width = 0;
+    let height = 0;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let animationRunning = false;
+
+    let particles = [];
+    let portraitTargets = [];
+    let rotY = 0;
+    let rotX = 0.48;
+    let zoom = 1;
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let dragMoved = 0;
+
+    function resizeCanvas() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    // Generate default romantic silhouette portrait or process uploaded photo
+    function buildPortraitTargets(imgElement = null) {
+      const off = document.createElement('canvas');
+      const cols = 64;
+      const rows = 84;
+      off.width = cols;
+      off.height = rows;
+      const octx = off.getContext('2d');
+
+      octx.fillStyle = '#000';
+      octx.fillRect(0, 0, cols, rows);
+
+      if (imgElement) {
+        const aspectImg = imgElement.width / imgElement.height;
+        const aspectBox = cols / rows;
+        let sx = 0, sy = 0, sw = imgElement.width, sh = imgElement.height;
+        if (aspectImg > aspectBox) {
+          sw = imgElement.height * aspectBox;
+          sx = (imgElement.width - sw) / 2;
+        } else {
+          sh = imgElement.width / aspectBox;
+          sy = (imgElement.height - sh) / 2;
+        }
+        octx.drawImage(imgElement, sx, sy, sw, sh, 0, 0, cols, rows);
+      } else {
+        // Stylized soft female portrait silhouette when no custom photo is uploaded
+        const gradBg = octx.createRadialGradient(cols * 0.5, rows * 0.45, 4, cols * 0.5, rows * 0.45, rows * 0.55);
+        gradBg.addColorStop(0, '#5a3a4a');
+        gradBg.addColorStop(1, '#090509');
+        octx.fillStyle = gradBg;
+        octx.fillRect(0, 0, cols, rows);
+
+        // Long hair silhouette
+        octx.fillStyle = '#1b1118';
+        octx.beginPath();
+        octx.ellipse(cols * 0.5, rows * 0.46, cols * 0.34, rows * 0.36, 0, 0, Math.PI * 2);
+        octx.fill();
+
+        // Shoulders / neck
+        octx.fillStyle = '#d8b4be';
+        octx.beginPath();
+        octx.ellipse(cols * 0.5, rows * 0.88, cols * 0.30, rows * 0.18, 0, 0, Math.PI * 2);
+        octx.fill();
+
+        octx.fillStyle = '#cfa6b2';
+        octx.fillRect(cols * 0.43, rows * 0.58, cols * 0.14, rows * 0.16);
+
+        // Face oval
+        const faceGrad = octx.createRadialGradient(cols * 0.48, rows * 0.41, 2, cols * 0.5, rows * 0.43, cols * 0.24);
+        faceGrad.addColorStop(0, '#ffffff');
+        faceGrad.addColorStop(0.75, '#e6c6d0');
+        faceGrad.addColorStop(1, '#b88c9a');
+        octx.fillStyle = faceGrad;
+        octx.beginPath();
+        octx.ellipse(cols * 0.5, rows * 0.43, cols * 0.21, rows * 0.19, 0, 0, Math.PI * 2);
+        octx.fill();
+
+        // Eyes, brows, lips
+        octx.fillStyle = '#2d1822';
+        octx.beginPath();
+        octx.ellipse(cols * 0.42, rows * 0.41, 2.3, 1.4, 0, 0, Math.PI * 2);
+        octx.ellipse(cols * 0.58, rows * 0.41, 2.3, 1.4, 0, 0, Math.PI * 2);
+        octx.fill();
+
+        // Soft smile
+        octx.strokeStyle = '#6e2c44';
+        octx.lineWidth = 1.6;
+        octx.beginPath();
+        octx.arc(cols * 0.5, rows * 0.50, 4.2, 0.15 * Math.PI, 0.85 * Math.PI);
+        octx.stroke();
+
+        // Framing hair strands
+        octx.fillStyle = '#180e15';
+        octx.beginPath();
+        octx.moveTo(cols * 0.28, rows * 0.28);
+        octx.quadraticCurveTo(cols * 0.26, rows * 0.55, cols * 0.31, rows * 0.78);
+        octx.lineTo(cols * 0.20, rows * 0.78);
+        octx.closePath();
+        octx.fill();
+
+        octx.beginPath();
+        octx.moveTo(cols * 0.72, rows * 0.28);
+        octx.quadraticCurveTo(cols * 0.74, rows * 0.55, cols * 0.69, rows * 0.78);
+        octx.lineTo(cols * 0.80, rows * 0.78);
+        octx.closePath();
+        octx.fill();
+      }
+
+      const imgData = octx.getImageData(0, 0, cols, rows).data;
+      const targets = [];
+
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const idx = (y * cols + x) * 4;
+          const r = imgData[idx];
+          const g = imgData[idx + 1];
+          const b = imgData[idx + 2];
+          const brightness = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+
+          if (brightness > 0.14) {
+            targets.push({
+              nx: (x / (cols - 1)) * 2 - 1, // -1 .. 1
+              ny: (y / (rows - 1)) * 2 - 1, // -1 .. 1
+              brightness
+            });
+          }
+        }
+      }
+
+      portraitTargets = targets;
+      assignTargetsToParticles();
+    }
+
+    function initGalaxyParticles() {
+      const count = 950;
+      const arms = 4;
+      particles = [];
+
+      for (let i = 0; i < count; i++) {
+        const arm = i % arms;
+        const dist = Math.pow(Math.random(), 0.72); // denser near center
+        const radius = 18 + dist * 290;
+        const spinAngle = dist * 4.4 + (arm * (Math.PI * 2)) / arms;
+        const scatter = (Math.random() - 0.5) * (0.42 + dist * 0.35);
+        const angle = spinAngle + scatter;
+
+        const gx = Math.cos(angle) * radius;
+        const gz = Math.sin(angle) * radius;
+        const gy = (Math.random() - 0.5) * (36 * (1 - dist * 0.65));
+
+        const phrase = LOVE_PHRASES[i % LOVE_PHRASES.length];
+        const isPink = Math.random() > 0.45;
+
+        particles.push({
+          gx, gy, gz,
+          phrase,
+          isPink,
+          size: 8.5 + (1 - dist) * 4.5,
+          tx: 0,
+          ty: 0,
+          brightness: 0.75
+        });
+      }
+    }
+
+    function assignTargetsToParticles() {
+      if (!portraitTargets.length) return;
+      for (let i = 0; i < particles.length; i++) {
+        const t = portraitTargets[i % portraitTargets.length];
+        particles[i].tx = t.nx;
+        particles[i].ty = t.ny;
+        particles[i].brightness = t.brightness;
+      }
+    }
+
+    initGalaxyParticles();
+    buildPortraitTargets(null);
+
+    function setPortraitMode(enabled) {
+      state.isPortraitMode = enabled;
+      if (enabled) {
+        portraitInfo.classList.remove('opacity-0', 'translate-y-3');
+        portraitInfo.classList.add('opacity-100', 'translate-y-0');
+        galaxyHint.textContent = 'проведи пальцем убік, і вона знову стане зірками';
+        morphToggleBtn.textContent = 'Повернути галактику';
+      } else {
+        portraitInfo.classList.add('opacity-0', 'translate-y-3');
+        portraitInfo.classList.remove('opacity-100', 'translate-y-0');
+        galaxyHint.textContent = 'покрути галактику або натисни кнопку нижче';
+        morphToggleBtn.textContent = 'Натисни!';
+      }
+    }
+
+    morphToggleBtn.addEventListener('click', () => {
+      setPortraitMode(!state.isPortraitMode);
+    });
+
+    // Pointer / Touch Drag & Swipe handling on Canvas
+    canvas.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      dragMoved = 0;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging || state.currentStage !== 4) return;
+      const dx = e.clientX - dragStartX;
+      const dy = e.clientY - dragStartY;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      dragMoved += Math.abs(dx) + Math.abs(dy);
+
+      if (state.isPortraitMode) {
+        if (dragMoved > 45) {
+          setPortraitMode(false);
+        }
+      } else {
+        rotY += dx * 0.0065;
+        rotX = Math.max(-1.1, Math.min(1.2, rotX + dy * 0.005));
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      isDragging = false;
+    });
+
+    // Wheel zoom for desktop
+    canvas.addEventListener('wheel', (e) => {
+      if (state.currentStage !== 4) return;
+      e.preventDefault();
+      zoom = Math.max(0.6, Math.min(2.1, zoom - e.deltaY * 0.0008));
+    }, { passive: false });
+
+    // Main Render Loop
+    function renderLoop() {
+      if (state.currentStage !== 4) {
+        animationRunning = false;
+        return;
+      }
+
+      // Smoothly interpolate morphProgress toward 0 or 1
+      const targetMorph = state.isPortraitMode ? 1 : 0;
+      state.morphProgress += (targetMorph - state.morphProgress) * 0.065;
+
+      if (!isDragging && !state.isPortraitMode) {
+        rotY += 0.0038;
+      }
+
+      ctx.clearRect(0, 0, width, height);
+
+      const cx = width * 0.5;
+      const cy = height * 0.43;
+
+      // Central core glow in galaxy mode
+      if (state.morphProgress < 0.92) {
+        const coreAlpha = (1 - state.morphProgress) * 0.42;
+        const glow = ctx.createRadialGradient(cx, cy, 2, cx, cy, 170 * zoom);
+        glow.addColorStop(0, `rgba(255, 225, 238, ${coreAlpha})`);
+        glow.addColorStop(0.35, `rgba(244, 143, 177, ${coreAlpha * 0.55})`);
+        glow.addColorStop(1, 'rgba(18, 11, 18, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, width, height);
+      }
+
+      const cosY = Math.cos(rotY);
+      const sinY = Math.sin(rotY);
+      const cosX = Math.cos(rotX);
+      const sinX = Math.sin(rotX);
+
+      const portraitW = Math.min(width * 0.76, 310);
+      const portraitH = portraitW * 1.32;
+      const focal = 520;
+      const m = state.morphProgress;
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+
+        // 3D rotation for galaxy coordinates
+        const x1 = p.gx * cosY - p.gz * sinY;
+        const z1 = p.gz * cosY + p.gx * sinY;
+        const y2 = p.gy * cosX - z1 * sinX;
+        const z2 = z1 * cosX + p.gy * sinX;
+
+        const scale = (focal / (focal + z2 + 340)) * zoom;
+        const gx2d = cx + x1 * scale;
+        const gy2d = cy + y2 * scale;
+
+        // Portrait target 2D coordinates
+        const px2d = cx + p.tx * (portraitW * 0.5);
+        const py2d = cy + p.ty * (portraitH * 0.5) - 14;
+
+        // Interpolate position
+        const x = gx2d * (1 - m) + px2d * m;
+        const y = gy2d * (1 - m) + py2d * m;
+
+        if (x < -80 || x > width + 80 || y < -50 || y > height + 50) continue;
+
+        const galaxyAlpha = Math.max(0.15, Math.min(0.95, scale * 0.85));
+        const portraitAlpha = Math.max(0.18, p.brightness);
+        const alpha = galaxyAlpha * (1 - m) + portraitAlpha * m;
+
+        const fontSize = (p.size * scale) * (1 - m) + (6.8 + p.brightness * 2.2) * m;
+        if (fontSize < 3.2) continue;
+
+        ctx.font = `500 ${fontSize.toFixed(1)}px 'Inter', sans-serif`;
+
+        if (m > 0.5) {
+          const lum = Math.round(185 + p.brightness * 70);
+          ctx.fillStyle = `rgba(${lum}, ${Math.round(lum * 0.92)}, ${Math.round(lum * 0.96)}, ${alpha.toFixed(2)})`;
+        } else {
+          ctx.fillStyle = p.isPink
+            ? `rgba(255, 195, 220, ${alpha.toFixed(2)})`
+            : `rgba(255, 248, 252, ${alpha.toFixed(2)})`;
+        }
+
+        ctx.fillText(p.phrase, x, y);
+      }
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    /**
+     * Settings Modal & Custom HTML Export
+     */
+    openSettingsBtn.addEventListener('click', () => {
+      inputRecipient.value = state.recipient;
+      inputSender.value = state.sender;
+      inputLetter.value = state.letter;
+      inputSubtitle.value = state.subtitle;
+      settingsModal.classList.remove('hidden');
+      settingsModal.classList.add('flex');
+    });
+
+    closeSettingsBtn.addEventListener('click', () => {
+      settingsModal.classList.add('hidden');
+      settingsModal.classList.remove('flex');
+    });
+
+    settingsModal.addEventListener('click', (e) => {
+      if (e.target === settingsModal) {
+        settingsModal.classList.add('hidden');
+        settingsModal.classList.remove('flex');
+      }
+    });
+
+    inputPhoto.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      photoFileName.textContent = file.name;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          state.customImageSrc = ev.target.result;
+          buildPortraitTargets(img);
+          showToast('Фото завантажено для портрета 📸');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    applySettingsBtn.addEventListener('click', () => {
+      state.recipient = inputRecipient.value.trim() || "Ангелина";
+      state.sender = inputSender.value.trim() || "Стас";
+      state.letter = inputLetter.value.trim() || state.letter;
+      state.subtitle = inputSubtitle.value.trim() || "я тебе кохаю всіма мовами світу";
+
+      syncTextUI();
+      settingsModal.classList.add('hidden');
+      settingsModal.classList.remove('flex');
+      showToast('Листівку оновлено ✨');
+      goToStage(1);
+    });
+
+    // Share button with clipboard fallback
+    shareToastBtn.addEventListener('click', () => {
+      const shareText = `${state.recipient}, для тебе є особлива листівка 💌`;
+      const tempInput = document.createElement('textarea');
+      tempInput.value = window.location.href.startsWith('http') ? window.location.href : shareText;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast('Скопійовано! Можеш надіслати у чат 💌');
+      } catch (err) {
+        showToast('Натисни «Створити свою» → «Завантажити файл (.html)»');
+      }
+      document.body.removeChild(tempInput);
+    });
+
+    // Download Self-Contained Customized HTML File
+    downloadHtmlBtn.addEventListener('click', () => {
+      state.recipient = inputRecipient.value.trim() || "Ангелина";
+      state.sender = inputSender.value.trim() || "Стас";
+      state.letter = inputLetter.value.trim() || state.letter;
+      state.subtitle = inputSubtitle.value.trim() || "я тебе кохаю всіма мовами світу";
+      syncTextUI();
+
+      let docHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `lystivka-${state.recipient.toLowerCase().replace(/\s+/g, '-')}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Персональний файл листівки завантажено 📥');
+    });
+
+    // Initialize on load
+    window.addEventListener('load', () => {
+      syncTextUI();
+      goToStage(1);
+    });
+  </script>
+</body>
+</html>
